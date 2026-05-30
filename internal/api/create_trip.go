@@ -3,6 +3,7 @@ package api
 import (
 	"github.com/gofiber/fiber/v2"
 	"github.com/gofiber/fiber/v2/log"
+	"shareTrip/internal/model"
 )
 
 type CreateTripReq struct {
@@ -28,7 +29,7 @@ func (s *Server) CreateTrip(c *fiber.Ctx) error {
 		return fiber.NewError(fiber.StatusBadRequest, "to_point is required")
 	}
 
-	err := s.TripService.CreateTrip(c.Context(), req.DriverId, req.FromPoint, req.ToPoint, req.Seats)
+	err := s.TripService.CreateTrip(c.Context(), model.CreateTripReq(req))
 	if err != nil {
 		log.Errorw("u.TripService.CreateTrip: %w", err)
 		return fiber.NewError(fiber.StatusInternalServerError, "database down")

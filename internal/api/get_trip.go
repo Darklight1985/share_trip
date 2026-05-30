@@ -2,11 +2,11 @@ package api
 
 import (
 	"github.com/gofiber/fiber/v2"
-	"shareTrip/internal/domain"
+	"shareTrip/internal/model"
 )
 
 type GetTripResp struct {
-	domain.Trip `json:"trip"`
+	Trip model.Trip `json:"trip"`
 }
 
 func (server *Server) GetTrip(c *fiber.Ctx) error {
@@ -20,5 +20,5 @@ func (server *Server) GetTrip(c *fiber.Ctx) error {
 		return fiber.NewError(fiber.StatusInternalServerError, "Error getting trip")
 	}
 
-	return c.Status(fiber.StatusOK).JSON(GetTripResp{trip})
+	return c.Status(fiber.StatusOK).JSON(GetTripResp{Trip: trip})
 }

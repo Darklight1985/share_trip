@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 	"github.com/jackc/pgx/v5/pgxpool"
-	"shareTrip/internal/domain"
+	"shareTrip/internal/model"
 )
 
 type RepoPg struct {
@@ -19,7 +19,11 @@ func (r *RepoPg) HealthCheck(ctx context.Context) error {
 	return r.pool.Ping(ctx)
 }
 
-func (r *RepoPg) Create(ctx context.Context, trip domain.Trip) error {
+func (r *RepoPg) GetPool() *pgxpool.Pool {
+	return r.pool
+}
+
+func (r *RepoPg) Create(ctx context.Context, trip model.Trip) error {
 	_, err := r.pool.Exec(
 		ctx,
 		`insert into trips (id, driver_id, from_point, to_point, seats) values ($1, $2, $3, $4, $5)`,
@@ -31,8 +35,8 @@ func (r *RepoPg) Create(ctx context.Context, trip domain.Trip) error {
 	return nil
 }
 
-func (r *RepoPg) FindByID(ctx context.Context, id string) (domain.Trip, error) {
-	var trip domain.Trip
+func (r *RepoPg) FindByID(ctx context.Context, id string) (model.Trip, error) {
+	var trip model.Trip
 	err := r.pool.QueryRow(
 		ctx,
 		`select id, driver_id, from_point, to_point, departure_time, seats, status, created_at from trips where id=$1`,

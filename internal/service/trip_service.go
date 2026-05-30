@@ -2,33 +2,43 @@ package service
 
 import (
 	"context"
-	"github.com/google/uuid"
+	"fmt"
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgxpool"
 	"shareTrip/internal/domain"
+	"shareTrip/internal/model"
 	"shareTrip/internal/repository"
 )
 
 type TripService struct {
-	repo *repository.RepoPg
+	domain *domain.TripDomain
 }
 
-func NewTripService(repo *repository.RepoPg) *TripService {
+func NewTripService(domain *domain.TripDomain) *TripService {
 	return &TripService{
-		repo: repo,
+		domain: domain,
 	}
 }
 
-func (s *TripService) CreateTrip(ctx context.Context, driverID, fromPoint, toPoint string, seats int) error {
-	trip := domain.Trip{
-		ID:        uuid.New().String(),
-		DriverId:  driverID,
-		FromPoint: fromPoint,
-		ToPoint:   toPoint,
-		Seats:     seats,
-		Status:    "active",
+func (r *TripService) GetPool() *pgxpool.Pool {
+	return r.domain.GetPool()
+}
+
+func (s *TripService) CreateTrip(ctx context.Context, req model.CreateTripReq) error {
+	_, err := repository.Tx[any](ctx, s.GetPool(), func(tx pgx.Tx) (*any, error) {
+		err := s.CreateTrip(ctx, req)
+		if err != nil {
+			return nil, fmt.Errorf("domain.CreateTrip: %w", err)
+		}
+		return nil, nil
+	})
+
+	if err != nil {
+		return fmt.Errorf("failed in transaction: %w", err)
 	}
-	return s.repo.Create(ctx, trip)
+	return nil
 }
 
 func (s *TripService) GetTrip(ctx context.Context, id string) (domain.Trip, error) {
-	return s.repo.FindByID(ctx, id)
+	return s.FindByID(ctx, id)
 }
