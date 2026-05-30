@@ -15,7 +15,7 @@ func (server *Server) GetTrip(c *fiber.Ctx) error {
 		return fiber.NewError(fiber.StatusBadRequest, "Invalid ID")
 	}
 
-	trip, err := server.Repository.FindByID(c.Context(), id)
+	trip, err := server.TripService.GetTrip(c.Context(), id)
 	if err != nil {
 		return fiber.NewError(fiber.StatusInternalServerError, "Error getting trip")
 	}

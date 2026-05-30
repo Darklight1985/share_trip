@@ -3,8 +3,6 @@ package api
 import (
 	"github.com/gofiber/fiber/v2"
 	"github.com/gofiber/fiber/v2/log"
-	"github.com/google/uuid"
-	"shareTrip/internal/domain"
 )
 
 type CreateTripReq struct {
@@ -20,19 +18,19 @@ func (s *Server) CreateTrip(c *fiber.Ctx) error {
 	if err := c.BodyParser(&req); err != nil {
 		return fiber.NewError(fiber.StatusBadRequest, "invalid JSON body")
 	}
-	if req.DriverId == "" || req.FromPoint == "" || req.ToPoint == "" {
-		return fiber.NewError(fiber.StatusBadRequest, "invalid params")
+	if req.DriverId == "" {
+		return fiber.NewError(fiber.StatusBadRequest, "driver_id is required")
+	}
+	if req.FromPoint == "" {
+		return fiber.NewError(fiber.StatusBadRequest, "from_point is required")
+	}
+	if req.ToPoint == "" {
+		return fiber.NewError(fiber.StatusBadRequest, "to_point is required")
 	}
 
-	err := s.Repository.Create(c.Context(), domain.Trip{
-		ID:        uuid.New().String(),
-		DriverId:  req.DriverId,
-		FromPoint: req.FromPoint,
-		ToPoint:   req.ToPoint,
-		Seats:     req.Seats,
-	})
+	err := s.TripService.CreateTrip(c.Context(), req.DriverId, req.FromPoint, req.ToPoint, req.Seats)
 	if err != nil {
-		log.Errorw("create trip", "error", err)
+		log.Errorw("u.TripService.CreateTrip: %w", err)
 		return fiber.NewError(fiber.StatusInternalServerError, "database down")
 	}
 

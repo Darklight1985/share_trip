@@ -2,12 +2,15 @@ package api
 
 import (
 	"shareTrip/internal/repository"
+	"shareTrip/internal/service"
 )
 
 type Server struct {
-	Repository *repository.RepoPg
+	TripService *service.TripService
 }
 
 func NewServer(repo *repository.RepoPg) *Server {
-	return &Server{Repository: repo}
+	return &Server{
+		TripService: service.NewTripService(repo),
+	}
 }
